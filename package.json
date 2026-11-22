@@ -16,7 +16,7 @@
     "test": "vitest",
     "format": "prettier . --write",
     "lint": "eslint . --fix",
-    "vaj-fe": "vite",
+    "vaj-fe": "vite -m dev",
     "build vaj-fe": "vite build"
   },
   "author": "",

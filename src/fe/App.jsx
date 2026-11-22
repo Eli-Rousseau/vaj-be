@@ -1,10 +1,12 @@
+import { getGlobalVariable } from "@/fe/variables.mjs";
+
 export default function App() {
-  return (
-    <>
-        <div id="root">
+    const applicationUrl = getGlobalVariable("VAJ_APPLICATION_URL");
+
+    return (
+        <div>
             <p>Welcome to Vintage Archive Jungle. Let's get going baby!</p>
+            <p>{applicationUrl}</p>
         </div>
-        <script type="module" src="/react/app.js"></script>
-    </>
-  )
+    );
 }
