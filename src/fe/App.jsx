@@ -11,7 +11,7 @@ export default function App() {
       </h1>
       <p>Welcome to Vintage Archive Jungle. Let's get going baby!</p>
       <p>{applicationUrl}</p>
-      <Button variant="destructive">Button</Button>;
+      <Button variant="destructive">Click me!</Button>
     </div>
   );
 }
