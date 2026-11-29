@@ -16,5 +16,12 @@ export default defineConfig({
       input: 'src/fe/main.jsx',
       output: { entryFileNames: 'app.js', assetFileNames: 'app.[ext]' },
     },
+    exclude: [
+      '**/node_modules/**', 
+      '**/.git/**',
+      'src/be',
+      'src/tests',
+      '.vscode',
+    ]
   },
 });
