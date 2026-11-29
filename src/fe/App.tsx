@@ -6,7 +6,7 @@ export default function App() {
 
   return (
     <div>
-      <h1 class="text-3xl font-bold underline">
+      <h1 className="text-3xl font-bold underline">
         Hello world!
       </h1>
       <p>Welcome to Vintage Archive Jungle. Let's get going baby!</p>

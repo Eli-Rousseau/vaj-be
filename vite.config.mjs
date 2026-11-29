@@ -14,7 +14,7 @@ export default defineConfig({
   build: {
     outDir: 'public/react',
     rollupOptions: {
-      input: 'src/fe/main.jsx',
+      input: 'src/fe/main.tsx',
       output: { entryFileNames: 'app.js', assetFileNames: 'app.[ext]' },
     },
     exclude: [
