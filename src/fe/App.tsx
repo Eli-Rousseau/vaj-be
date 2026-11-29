@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/fe/ui/button";
 import { getGlobalVariable } from "@/fe/variables.mjs";
 
 export default function App() {
