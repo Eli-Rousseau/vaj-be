@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { getGlobalVariable } from "@/fe/variables.mjs";
 
 export default function App() {
@@ -5,8 +6,12 @@ export default function App() {
 
   return (
     <div>
+      <h1 class="text-3xl font-bold underline">
+        Hello world!
+      </h1>
       <p>Welcome to Vintage Archive Jungle. Let's get going baby!</p>
       <p>{applicationUrl}</p>
+      <Button variant="destructive">Button</Button>;
     </div>
   );
 }
