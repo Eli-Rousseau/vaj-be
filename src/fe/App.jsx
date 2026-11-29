@@ -1,3 +1,5 @@
+import "@/fe/global.css";
+import "@/fe/normalize.css";
 import { getGlobalVariable } from "@/fe/variables.mjs";
 
 export default function App() {
