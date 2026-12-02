@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router";
-import Home from "@/fe/Pages/Home";
-import Login from "@/fe/Pages/Login";
+import Home from "@/fe/pages/Home";
+import Login from "@/fe/pages/Login";
 
 export default function App() {
   return (
