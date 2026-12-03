@@ -1,0 +1,13 @@
+.login {
+    &__container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        width: 100vw;
+    }
+
+    &__container-child {
+        width: min(75vw, 500px);
+    }
+}
