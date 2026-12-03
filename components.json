@@ -15,7 +15,7 @@
   "aliases": {
     "components": "@/fe/components",
     "utils": "@/fe/lib/utils",
-    "ui": "@/fe/components/ui",
+    "ui": "@/fe/components/shadcn",
     "lib": "@/fe/lib",
     "hooks": "@/fe/hooks"
   },
