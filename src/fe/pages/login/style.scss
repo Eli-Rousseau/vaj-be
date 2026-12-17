@@ -10,4 +10,14 @@
     &__container-child {
         width: min(75vw, 500px);
     }
+
+    &__logo {
+        object-fit: cover;
+        margin: 4px 0;
+        height: 20px;
+    }
+
+    &__providers {
+        margin: 6px 0;
+    }
 }

@@ -34,7 +34,7 @@ const Login = () => {
               <Input
                 id="email"
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="an@example.com"
+                placeholder="my@example.com"
                 type="email"
                 value={email}
               />
@@ -42,9 +42,9 @@ const Login = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                {/* <a className="text-sm hover:underline" href="#">
+                <a className="text-sm hover:underline" href="#">
                   Forgot your password?
-                </a> */}
+                </a>
               </div>
               <Input
                 id="password"
@@ -54,9 +54,11 @@ const Login = () => {
               />
             </div>
             <Button className="w-full">Login</Button>
-            {/* <Button className="w-full" variant="outline">
-              Login with Google
-            </Button> */}
+            <div className="login__providers">
+              <Button className="w-full h-full" variant="outline">
+                <img src="src/fe/assets/logo-google.svg" alt="Logo Google" className="login__logo"></img>
+              </Button>
+            </div>
           </CardContent>
           <CardFooter className="flex justify-center">
             <p className="text-muted-foreground text-sm">
