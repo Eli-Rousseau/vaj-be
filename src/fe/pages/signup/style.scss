@@ -1,0 +1,13 @@
+.signup {
+
+    &__warning {
+        font-size: smaller;
+        opacity: 80%;
+        padding: 4px 0;
+    }
+
+    &__warning > li {
+        margin-left: 10px;
+        list-style-type: circle;
+    }
+}

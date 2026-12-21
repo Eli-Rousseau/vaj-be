@@ -11,12 +11,19 @@ import {
 import { Input } from "@/fe/components/shadcn/input";
 import { Label } from "@/fe/components/shadcn/label";
 import "@/fe/pages/login/style.scss";
+import { useNavigate } from "react-router";
 
 export const title = "Login Card";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const navigate = useNavigate();
+  
+  const handleClickSignUp = () => {
+    navigate("/signup");
+  };
 
   return (
     <div className="login__container">
@@ -63,7 +70,7 @@ const Login = () => {
           <CardFooter className="flex justify-center">
             <p className="text-muted-foreground text-sm">
               Don't have an account?{" "}
-              <a className="underline" href="#">
+              <a className="underline login__signup-link" onClick={handleClickSignUp}>
                 Sign up
               </a>
             </p>
