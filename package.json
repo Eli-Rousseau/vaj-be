@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "build-vaj-be": "tsc -p tsconfig.json && tsc-alias",
-    "vaj-be": "npm run build-vaj-be && nodemon ./dist/be/scripts/dev/server-start.js",
+    "vaj-be": "npm run build-vaj-be && nodemon ./dist/be/scripts/dev/server-start.js dev",
     "file": "npm run build-vaj-be && node",
     "postgres": "npm run build-vaj-be && node ./dist/be/scripts/dev/postgres-start.js",
     "database-setup": "npm run build-vaj-be && node ./dist/be/scripts/dev/database-setup.js",

@@ -3,7 +3,7 @@ import type { GraphQLSchema } from "graphql";
 
 import { logger } from "@/core/logger";
 import { buildGraphQLSchema } from "@/be/graphql/build-schema";
-import VAJClient from "@/core/sdk/vaj";
+import { VAJClient } from "@/be/sdks/vaj";
 
 const LOGGER = logger.get();
 

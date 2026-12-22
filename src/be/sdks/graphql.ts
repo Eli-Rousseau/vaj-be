@@ -1,6 +1,6 @@
-import { AbstractGraphQLClient } from "@/core/sdk/graphql";
+import { AbstractGraphQLClient } from "@/core/sdks/graphql";
 
-import VAJClient from "@/core/sdk/vaj";
+import { VAJClient } from "@/be/sdks/vaj";
 
 export class GraphQLClient extends AbstractGraphQLClient {
     protected async findAuthorization(): Promise<string> {

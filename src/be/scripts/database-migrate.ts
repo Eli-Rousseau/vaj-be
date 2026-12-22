@@ -6,7 +6,7 @@ import { PostgresClient } from "@/be/sdks/postgres";
 import { setupShutdownHooks } from "@/be/utils/shutdown";
 import { askQuestion } from "@/core/prompt";
 import { buildTransformerClasses } from "@/be/database/classes/build-classes";
-import VAJClient from "@/core/sdk/vaj";
+import { VAJClient } from "@/be/sdks/vaj";
 
 const LOGGER = logger.get();
 

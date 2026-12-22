@@ -90,3 +90,19 @@ export function decodeJWTToken(token: string, secret: string) {
 
   return user;
 }
+
+export function isJWTTokenExpired(token: string) {
+  const parts = token.split(".");
+
+  if (parts.length !== 3) {
+    throw new AuthorizationError("INVALID_ACCESS_TOKEN");
+  }
+
+  const [encodedHeader, encodedPayload, signature] = parts;
+  const payload = JSON.parse(
+    Buffer.from(encodedPayload, "base64url").toString("utf-8"),
+  );
+
+  const now = Math.floor(Date.now() / 1000);
+  return now >= payload.exp;
+}
