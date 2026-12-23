@@ -3,7 +3,7 @@ import { rm, writeFile } from "fs/promises";
 
 import { runCommand } from "@/core/process";
 import { B2Client } from "@/be/sdks/b2";
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 
 const LOGGER = logger.get();
 

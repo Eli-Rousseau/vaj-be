@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import { cwd } from "process";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { PostgresClient } from "@/be/sdks/postgres";
 import {
   DataBaseInfo,

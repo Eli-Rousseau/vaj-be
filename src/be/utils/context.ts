@@ -1,8 +1,8 @@
-import { randomUUID } from "crypto";
 import { AsyncLocalStorage } from "async_hooks";
+import { TokenManager } from "@/core/tokens";
 
 export function generateTraceId(): string {
-  return randomUUID();
+  return TokenManager.generateUUID4();
 }
 
 const asyncLocalStorage = new AsyncLocalStorage();

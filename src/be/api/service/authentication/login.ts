@@ -1,7 +1,6 @@
 import {
   AuthenticationError,
   BadRequestError,
-  ConfigError,
   DatabaseError,
   DataInconsistencyError,
 } from "@/core/errors";
@@ -10,16 +9,15 @@ import {
   ShopUser,
 } from "@/be/database/classes/transformer-classes";
 import { isValidEmail } from "@/core/validate";
-import { generateGenericToken } from "@/core/jwt";
 import * as gql from "@/be/api/service/authentication/gql";
-import { generateJWTToken } from "@/core/jwt";
+import { shopUserTokenManager } from "@/be/utils/tokens";
+import { TokenManager } from "@/core/tokens";
 
 ///////////
 // TYPES //
 ///////////
 type LoginEvent = {
   user: unknown;
-  jwtSecret: string;
 };
 
 type LoginResult = {
@@ -49,9 +47,7 @@ async function findUserByEmail(email: string) {
 // MAIN //
 //////////
 export async function login(event: LoginEvent): Promise<LoginResult> {
-  const { user: rawUser, jwtSecret } = event;
-
-  if (!jwtSecret) throw new ConfigError("CONFIG_MISSING_JWT_SECRET");
+  const { user: rawUser } = event;
 
   let inputUser: ShopUser;
   try {
@@ -74,7 +70,7 @@ export async function login(event: LoginEvent): Promise<LoginResult> {
   const expiration = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7); // One week
   let refreshToken = ShopRefreshToken.fromPlain({
     user: user.reference,
-    tokenHash: generateGenericToken(),
+    tokenHash: TokenManager.generateGenericToken(),
     expiresAt: expiration,
   });
 
@@ -101,7 +97,7 @@ export async function login(event: LoginEvent): Promise<LoginResult> {
     }
   }
 
-  const accessToken = generateJWTToken(user, jwtSecret, 30 * 60);
+  const accessToken = shopUserTokenManager.generateJWTToken(user);
 
   return {
     accessToken,

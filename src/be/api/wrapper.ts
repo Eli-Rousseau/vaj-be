@@ -1,10 +1,10 @@
-import crypto from "crypto";
 import { Request, Response, NextFunction } from "express";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { ShopUser } from "@/be/database/classes/transformer-classes";
-import { Context, getCurrentContext } from "@/core/context";
+import { Context, getCurrentContext } from "@/be/utils/context";
 import * as errors from "@/core/errors";
+import { TokenManager } from "@/core/tokens";
 
 type WrapperOptions = {
   setupContext?: boolean;
@@ -39,7 +39,7 @@ export const withHandler = async function (
   let context;
   if (options.setupContext) {
     const traceId =
-      (req.headers["x-trace-id"] as string) || crypto.randomUUID();
+      (req.headers["x-trace-id"] as string) || TokenManager.generateUUID4();
     context = new Context(traceId);
     context.setAttribute("logger", logger.get({ replace: true }));
     res.setHeader("x-trace-id", traceId);

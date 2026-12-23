@@ -1,7 +1,7 @@
 import { cwd } from "process";
 import { readdir, readFile, writeFile } from "fs/promises";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { PostgresClient } from "@/be/sdks/postgres";
 import { setupShutdownHooks } from "@/be/utils/shutdown";
 import { askQuestion } from "@/core/prompt";

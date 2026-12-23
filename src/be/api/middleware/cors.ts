@@ -4,7 +4,7 @@ import { ConfigError } from "@/core/errors";
 // VARIABLES //
 ///////////////
 const allowedOrigins: Record<string, string[]> = {
-    dev: ["", "http://localhost:1230"],
+    dev: ["", "http://localhost:1230", "http://localhost:3000", "http://localhost:5173"],
     prod: []
 }
 

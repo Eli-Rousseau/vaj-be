@@ -14,8 +14,7 @@ export async function handleRegister(
     next,
     async (req, res, next, context) => {
       const result = await main.register({
-        user: req.body?.user,
-        jwtSecret: process.env.JWT_SECRET as string,
+        user: req.body?.user
       });
 
       res.status(201).json({
@@ -37,8 +36,7 @@ export async function handleLogin(
     next,
     async (req, res, next, context) => {
       const result = await main.login({
-        user: req.body?.user,
-        jwtSecret: process.env.JWT_SECRET as string,
+        user: req.body?.user
       });
 
       res.status(201).json({
@@ -60,8 +58,7 @@ export async function handleRefresh(
     next,
     async (req, res, next, context) => {
       const result = await main.refresh({
-        tokenReferenceAndHash: req.body?.refreshToken,
-        jwtSecret: process.env.JWT_SECRET as string,
+        tokenReferenceAndHash: req.body?.refreshToken
       });
 
       res.status(201).json({

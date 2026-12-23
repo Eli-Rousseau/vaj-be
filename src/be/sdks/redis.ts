@@ -1,5 +1,5 @@
 import { createClientPool, RedisClientPoolType } from "redis";
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 
 const LOGGER = logger.get();
 

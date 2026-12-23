@@ -1,4 +1,4 @@
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { getDataBaseInfo } from "@/be/database/database-info";
 import { ComputedFieldReturnType, TableInfo } from "@/be/database/types";
 

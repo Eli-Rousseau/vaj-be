@@ -1,5 +1,5 @@
 import { docker } from "@/core/docker";
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { setupShutdownHooks } from "@/be/utils/shutdown";
 
 const LOGGER = logger.get();

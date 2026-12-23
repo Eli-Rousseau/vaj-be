@@ -4,7 +4,7 @@ import { getGlobalVariable } from "@/fe/variables.mjs";
 
 const LOGGER = logger.get();
 
-class VAJAuth extends AbstractVAJAuth {
+export class VAJAuth extends AbstractVAJAuth {
 
   protected getVariable(key: string): string {
       const variable = getGlobalVariable(key);

@@ -1,7 +1,6 @@
 import {
   AuthenticationError,
   BadRequestError,
-  ConfigError,
   DatabaseError,
 } from "@/core/errors";
 import {
@@ -9,16 +8,15 @@ import {
   ShopRefreshToken,
 } from "@/be/database/classes/transformer-classes";
 import { isValidEmail } from "@/core/validate";
-import { generateGenericToken } from "@/core/jwt";
 import * as gql from "@/be/api/service/authentication/gql";
-import { generateJWTToken } from "@/core/jwt";
+import { shopUserTokenManager } from "@/be/utils/tokens";
+import { TokenManager } from "@/core/tokens";
 
 ///////////
 // TYPES //
 ///////////
 type RegisterEvent = {
   user: unknown;
-  jwtSecret: string;
 };
 
 type RegisterResult = {
@@ -47,11 +45,7 @@ async function isEmailAlreadyAssigned(email: string) {
 export async function register(
   event: RegisterEvent,
 ): Promise<RegisterResult> {
-  const { user: rawUser, jwtSecret } = event;
-
-  if (!jwtSecret) {
-    throw new ConfigError("CONFIG_MISSING_JWT_SECRET");
-  }
+  const { user: rawUser } = event;
 
   let user: ShopUser;
   try {
@@ -81,7 +75,7 @@ export async function register(
   const expiration = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7); // One week
   let refreshToken = ShopRefreshToken.fromPlain({
     user: user.reference,
-    tokenHash: generateGenericToken(),
+    tokenHash: TokenManager.generateGenericToken(),
     expiresAt: expiration,
   });
 
@@ -91,7 +85,7 @@ export async function register(
     throw new DatabaseError(`CREATE_REFRESH_TOKEN_FAILED:${error}`);
   }
 
-  const accessToken = generateJWTToken(user, jwtSecret, 30 * 60);
+  const accessToken = shopUserTokenManager.generateJWTToken(user);
 
   return {
     accessToken,

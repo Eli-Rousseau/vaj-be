@@ -1,20 +1,18 @@
 import {
   AuthenticationError,
   BadRequestError,
-  ConfigError,
   DatabaseError,
 } from "@/core/errors";
 import { ShopRefreshToken } from "@/be/database/classes/transformer-classes";
-import { generateGenericToken } from "@/core/jwt";
 import * as gql from "@/be/api/service/authentication/gql";
-import { generateJWTToken } from "@/core/jwt";
+import { shopUserTokenManager } from "@/be/utils/tokens";
+import { TokenManager } from "@/core/tokens";
 
 ///////////
 // TYPES //
 ///////////
 type RefreshTokenEvent = {
   tokenReferenceAndHash: string;
-  jwtSecret: string;
 };
 
 type RefreshTokenResult = {
@@ -28,9 +26,7 @@ type RefreshTokenResult = {
 export async function refresh(
   event: RefreshTokenEvent,
 ): Promise<RefreshTokenResult> {
-  const { tokenReferenceAndHash, jwtSecret } = event;
-
-  if (!jwtSecret) throw new ConfigError("CONFIG_MISSING_JWT_SECRET");
+  const { tokenReferenceAndHash } = event;
 
   if (!tokenReferenceAndHash)
     throw new BadRequestError(`INVALID_REFRESH_TOKEN.`);
@@ -82,7 +78,7 @@ export async function refresh(
   newExpiration.setDate(newExpiration.getDate() + 7); // 7 days
   let newRefreshToken = ShopRefreshToken.fromPlain({
     user: user.reference,
-    tokenHash: generateGenericToken(),
+    tokenHash: TokenManager.generateGenericToken(),
     expiresAt: newExpiration,
   });
 
@@ -107,7 +103,7 @@ export async function refresh(
     }
   }
 
-  const accessToken = generateJWTToken(user, jwtSecret, 30 * 60);
+  const accessToken = shopUserTokenManager.generateJWTToken(user);
 
   return {
     accessToken,

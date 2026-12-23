@@ -1,7 +1,7 @@
 import { cwd } from "process";
 import { readFile, rm } from "fs/promises";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { runCommand } from "@/core/process";
 import { File, B2Client, S3ContentType } from "@/be/sdks/b2";
 

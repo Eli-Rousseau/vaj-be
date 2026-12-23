@@ -1,5 +1,5 @@
 import { startServer } from "@/be/api/server";
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { loadStage } from "@/be/scripts/dev/stage";
 
 const LOGGER = logger.get();

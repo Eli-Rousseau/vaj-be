@@ -3,7 +3,7 @@ import { Readable } from "stream";
 import { readFileSync } from "fs";
 import { Exclude, Expose, Transform } from "class-transformer";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { findEnumsValue, S3ContentType } from "@/core/enums";
 import { ShopFile } from "@/be/database/classes/transformer-classes";
 import { HTTPError } from "@/core/errors";

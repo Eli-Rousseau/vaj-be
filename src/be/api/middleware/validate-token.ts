@@ -1,13 +1,11 @@
 import { ShopUser } from "@/be/database/classes/transformer-classes";
-import { decodeJWTToken } from "@/core/jwt";
-import { AuthorizationError, ConfigError } from "@/core/errors";
+import { shopUserTokenManager } from "@/be/utils/tokens";
 
 ///////////
 // TYPES //
 ///////////
 type ValidateAccessTokenEvent = {
   accessToken: string;
-  jwtSecret: string;
 };
 
 type ValidateAccessTokenResult = {
@@ -20,9 +18,7 @@ type ValidateAccessTokenResult = {
 export function validateToken(
   event: ValidateAccessTokenEvent,
 ): ValidateAccessTokenResult {
-  const { accessToken, jwtSecret } = event;
-
-  if (!jwtSecret) throw new ConfigError("CONFIG_MISSING_JWT_SECRET");
+  const { accessToken } = event;
 
   let user = ShopUser.fromPlain({
     systemRole: "USER",
@@ -30,7 +26,7 @@ export function validateToken(
   });
   if (accessToken && typeof accessToken === "string") {
     try {
-      user = decodeJWTToken(accessToken, jwtSecret);
+      user = shopUserTokenManager.decodeJWTToken(accessToken);
     } catch {
       // Do nothing
     }

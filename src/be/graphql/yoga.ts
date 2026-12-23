@@ -1,7 +1,7 @@
 import { createYoga } from "graphql-yoga";
 import type { GraphQLSchema } from "graphql";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { buildGraphQLSchema } from "@/be/graphql/build-schema";
 import { VAJClient } from "@/be/sdks/vaj";
 

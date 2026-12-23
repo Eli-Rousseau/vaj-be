@@ -1,132 +1,275 @@
-import winston from "winston";
-import { getCurrentContext } from "@/core/context";
+export type LogLevel = "debug" | "info" | "warn" | "error";
 
-type LogFormat = "JSON" | "SIMPLE" | "CLI";
+export type LogFormat = "JSON" | "SIMPLE" | "CLI";
 
-type LoggerOptions = {
-  inputs?: any;
+export type LoggerOptions = {
+  getContextLogger?: () => any;
+}
+
+export type GetLoggerOptions = {
+  inputs?: Record<string, unknown>;
   replace?: boolean;
-}
+};
 
-type LoggerRequestOptions = {
+export type LoggerRequestOptions = {
   url: string;
-  request: Request | { method: string; headers: any; body?: any };
+  request: Request | RequestInit;
   keepBody?: boolean;
-}
+};
 
-type LoggerResponseOptions = {
+export type LoggerResponseOptions = {
   response: Response;
   keepBody?: boolean;
-}
-
-interface BaseLogger extends winston.Logger{
-  request(options: LoggerRequestOptions): any;
-  response(options: LoggerResponseOptions): any;
-}
-
-const loggerFormats: Record<LogFormat, winston.Logform.Format> = {
-  JSON: winston.format.combine(
-    winston.format.timestamp(),
-    winston.format.errors({ stack: true }),
-    winston.format.json(),
-    winston.format.prettyPrint()
-  ),
-  SIMPLE: winston.format.combine(
-    winston.format.colorize(),
-    winston.format.timestamp(),
-    winston.format.printf(({ level, message, timestamp }) => {
-      return `[${timestamp}] ${level}: ${message}`;
-    }),
-  ),
-  CLI: winston.format.combine(
-    winston.format.colorize(), 
-    winston.format.cli()
-  ),
 };
 
-const formatHeaders = (
-  headers: unknown,
-  fieldsToMask: string[] = []
-): Record<string, string> => {
-  if (!headers) return {};
+export interface BaseLogger {
+  debug(message: string, ...args: unknown[]): void;
+  info(message: string, ...args: unknown[]): void;
+  warn(message: string, ...args: unknown[]): void;
+  error(message: string, ...args: unknown[]): void;
 
-  const maskedFields = new Set(
-    fieldsToMask.map(field => field.toLowerCase())
-  );
+  request(options: LoggerRequestOptions): void;
+  response(options: LoggerResponseOptions): Promise<void>;
 
-  let entries: [string, unknown][];
+  child(inputs: Record<string, unknown>): BaseLogger;
+}
 
-  if (headers instanceof Headers) {
-    entries = Array.from(headers);
-  } else if (typeof headers === "object") {
-    entries = Object.entries(headers as Record<string, unknown>);
-  } else {
-    return {};
+type LoggerConfig = {
+  level: LogLevel;
+  format: LogFormat;
+};
+
+const LOG_LEVELS: Record<LogLevel, number> = {
+  debug: 0,
+  info: 1,
+  warn: 2,
+  error: 3,
+};
+
+const DEFAULT_CONFIG: LoggerConfig = {
+  level: "info",
+  format: "CLI",
+};
+
+const MASKED_HEADERS = [
+  "authorization",
+  "cookie",
+  "set-cookie",
+];
+
+class LoggerInstance implements BaseLogger {
+  constructor(
+    private readonly config: LoggerConfig,
+    private readonly inputs: Record<string, unknown> = {},
+  ) {}
+
+  private shouldLog(level: LogLevel): boolean {
+    return LOG_LEVELS[level] >= LOG_LEVELS[this.config.level];
   }
 
-  return Object.fromEntries(
-    entries.map(([key, value]) => [
-      key,
-      maskedFields.has(key.toLowerCase())
+  private format(
+    level: LogLevel,
+    message: string,
+    args: unknown[],
+  ): unknown[] {
+    const timestamp = new Date().toISOString();
+
+    const metadata = {
+      timestamp,
+      level: level.toUpperCase(),
+      message,
+      ...this.inputs,
+    };
+
+    switch (this.config.format) {
+      case "JSON":
+        return [
+          JSON.stringify({
+            ...metadata,
+            ...(args.length ? { args } : {}),
+          }),
+        ];
+
+      case "SIMPLE":
+        return [
+          `[${timestamp}] ${level.toUpperCase()}: ${message}`,
+          ...args,
+        ];
+
+      case "CLI":
+      default:
+        return [
+          `[${timestamp}]`,
+          `[${level.toUpperCase()}]`,
+          message,
+          ...Object.keys(this.inputs).length
+            ? [this.inputs]
+            : [],
+          ...args,
+        ];
+    }
+  }
+
+  private log(
+    level: LogLevel,
+    message: string,
+    ...args: unknown[]
+  ): void {
+    if (!this.shouldLog(level)) return;
+
+    const output = this.format(level, message, args);
+
+    switch (level) {
+      case "debug":
+        console.debug(...output);
+        break;
+
+      case "info":
+        console.info(...output);
+        break;
+
+      case "warn":
+        console.warn(...output);
+        break;
+
+      case "error":
+        console.error(...output);
+        break;
+    }
+  }
+
+  debug(message: string, ...args: unknown[]): void {
+    this.log("debug", message, ...args);
+  }
+
+  info(message: string, ...args: unknown[]): void {
+    this.log("info", message, ...args);
+  }
+
+  warn(message: string, ...args: unknown[]): void {
+    this.log("warn", message, ...args);
+  }
+
+  error(message: string, ...args: unknown[]): void {
+    this.log("error", message, ...args);
+  }
+
+  child(inputs: Record<string, unknown>): BaseLogger {
+    return new LoggerInstance(this.config, {
+      ...this.inputs,
+      ...inputs,
+    });
+  }
+
+  private formatHeaders(
+    headers?: HeadersInit,
+  ): Record<string, string> {
+    if (!headers) return {};
+
+    const result: Record<string, string> = {};
+
+    new Headers(headers).forEach((value, key) => {
+      result[key] = MASKED_HEADERS.includes(key.toLowerCase())
         ? "***MASKED***"
-        : String(value),
-    ])
-  );
-};
-
-class Logger {
-  private baseLogger: BaseLogger;
-
-  constructor() {
-    this.baseLogger = this.create();
-  }
-
-  private create() {
-    const level = process.env.LOG_LEVEL ?? "info";
-    const envFormat = (process.env.LOG_FORMAT ?? "CLI") as LogFormat;
-    const format = loggerFormats[envFormat] ?? loggerFormats.JSON;
-
-    const localLogger = winston.createLogger({
-      level,
-      format,
-      transports: [new winston.transports.Console()],
+        : value;
     });
 
-    return Object.assign(localLogger, {
-      request: (options: LoggerRequestOptions) => {
-        const log = [
-          "HTTP REQUEST",
-          `METHOD: ${options.request.method}`,
-          `URL: ${options.url}`,
-          `HEADERS: ${JSON.stringify(formatHeaders(options.request?.headers, ["Authorization"]))}`,
-          `BODY: ${options.keepBody && options.request.body ? JSON.stringify(options.request.body) : ""}`
-        ]
-        localLogger.info(log.join("\n"));
-      },
-      response: (options: LoggerResponseOptions) => {
-        const log = [
-          "HTTP RESPONSE",
-          `STATUS: ${options.response.status.toString()}`,
-          `HEADERS: ${JSON.stringify(formatHeaders(options.response.headers, ["Authorization"]))}`,
-          `BODY: ${options.keepBody && options.response.body ? JSON.stringify(options.response.body) : ""}`
-        ]
-
-        if (options.response.ok) localLogger.info(log.join("\n"));
-        else localLogger.warn(log.join("\n"));
-      },
-    }) as unknown as BaseLogger;
+    return result;
   }
 
-  get(options?: LoggerOptions) {
+  request(options: LoggerRequestOptions): void {
+    const { request, url, keepBody } = options;
+
+    const metadata = {
+      method: request.method ?? "GET",
+      url,
+      headers: this.formatHeaders(request.headers),
+      body:
+        keepBody && typeof request.body === "string"
+          ? request.body
+          : undefined,
+    };
+
+    this.info("HTTP REQUEST", metadata);
+  }
+
+  async response(options: LoggerResponseOptions): Promise<void> {
+    const { response, keepBody } = options;
+
+    let body: string | undefined;
+
+    if (keepBody) {
+      try {
+        body = await response.clone().text();
+      } catch {
+        body = "[Unable to read response body]";
+      }
+    }
+
+    const metadata = {
+      status: response.status,
+      statusText: response.statusText,
+      url: response.url,
+      headers: this.formatHeaders(response.headers),
+      body,
+    };
+
+    if (response.ok) {
+      this.info("HTTP RESPONSE", metadata);
+    } else {
+      this.warn("HTTP RESPONSE", metadata);
+    }
+  }
+}
+
+export class Logger {
+  private config: LoggerConfig;
+  private baseLogger: BaseLogger;
+  private getContextLogger?: () => any;
+
+  constructor(options?: LoggerOptions) {
+    this.config = this.getConfig();
+    this.baseLogger = new LoggerInstance(this.config);
+    this.getContextLogger = options?.getContextLogger;
+  }
+
+  private getConfig(): LoggerConfig {
+    const env =
+      (globalThis as typeof globalThis & {
+        process?: {
+          env?: Record<string, string | undefined>;
+        };
+      }).process?.env;
+
+    const level = env?.LOG_LEVEL?.toLowerCase();
+    const format = env?.LOG_FORMAT?.toUpperCase();
+
+    return {
+      level:
+        level && level in LOG_LEVELS
+          ? level as LogLevel
+          : DEFAULT_CONFIG.level,
+
+      format:
+        format === "JSON" || format === "SIMPLE" || format === "CLI"
+          ? format
+          : DEFAULT_CONFIG.format,
+    };
+  }
+
+  get(options?: GetLoggerOptions): BaseLogger {
     let localLogger = this.baseLogger;
 
-    const contextLogger = getCurrentContext()?.getAttribute("logger");
+    const contextLogger = this?.getContextLogger 
+      ? this.getContextLogger() : null;
+
     if (contextLogger) {
-      localLogger = contextLogger;
-    };
-    
-    if (options?.replace === true) {
-      this.baseLogger = this.create();
+      localLogger = contextLogger as BaseLogger;
+    }
+
+    if (options?.replace) {
+      this.config = this.getConfig();
+      this.baseLogger = new LoggerInstance(this.config);
       localLogger = this.baseLogger;
     }
 

@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 
 import * as main from "@/be/api/middleware/index";
-import { runWithContext } from "@/core/context";
+import { runWithContext } from "@/be/utils/context";
 import { withHandler } from "@/be/api/wrapper";
 import { ShopUser } from "@/be/database/classes/transformer-classes";
 
@@ -22,10 +22,24 @@ export async function handleCors(
         res.status(403).json({
           error: `Origin not allowed by CORS: "${origin}"`
         });
+        return;
       }
+
       // Origin is allowed.
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Vary", "Origin");
+
+      // Allowed HTTP methods.
+      res.setHeader(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+      );
+
+      // Allowed request headers.
+      res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Content-Type, content-type, Authorization"
+      );
 
       // Handle CORS preflight requests.
       if (req.method === "OPTIONS") {
@@ -71,8 +85,7 @@ export async function handleValidateAccessToken(
       const accessToken = req.header("Authorization") as string;
 
       const result = main.validateToken({
-        accessToken: accessToken,
-        jwtSecret: process.env.JWT_SECRET as string,
+        accessToken: accessToken
       });
 
       context.setAttribute("accessToken", accessToken);

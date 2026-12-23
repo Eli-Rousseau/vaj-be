@@ -2,7 +2,7 @@ import * as dotenv from "dotenv";
 import { existsSync } from "fs";
 
 import { dropDown } from "@/core/prompt";
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 
 let LOGGER = logger.get();
 

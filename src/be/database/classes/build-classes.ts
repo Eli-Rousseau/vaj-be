@@ -1,4 +1,4 @@
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { PostgresType } from "@/be/graphql/build-schema";
 import {
   SchemaInfo,

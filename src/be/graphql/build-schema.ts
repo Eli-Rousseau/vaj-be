@@ -8,9 +8,8 @@ import {
   ComputedFieldInfo,
   RolePermissions
 } from "@/be/database/types";
-import { decodeJWTToken } from "@/core/jwt";
-import { ConfigError } from "@/core/errors";
 import { ShopUser } from "@/be/database/classes/transformer-classes";
+import { shopUserTokenManager } from "@/be/utils/tokens";
 
 export type PostgresType =
   | "bigint"
@@ -323,12 +322,11 @@ const RESOLVER_ARGS: Record<string, any> = {
 
 function getRequestUserRolePermissions(
   context: any,
-  secret: string,
   permissions: Record<string, RolePermissions>,
 ) {
   const accessToken = context.request.headers.get("authorization");
   try {
-    const user = decodeJWTToken(accessToken, secret);
+    const user = shopUserTokenManager.decodeJWTToken(accessToken);
     return {
       user,
       rolePermissions:
@@ -364,9 +362,6 @@ function isComputationalFieldPermitted(
 type ResolverFn = (...args: any[]) => any;
 
 function buildResolvers(dataBaseInfo: DataBaseInfo) {
-  const jwtSecret = process.env.JWT_SECRET;
-  if (!jwtSecret) throw new ConfigError("CONFIG_MISSING_JWT_SECRET");
-
   const postgresClient = PostgresClient.getClientByPoolKey("administrator");
 
   const schemaInfos = dataBaseInfo.schemas;
@@ -406,7 +401,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { user, rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "select")) return [];
@@ -430,7 +424,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { user, rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "select")) return [];
@@ -457,7 +450,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "insert")) return [];
@@ -477,7 +469,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "insert")) return [];
@@ -497,7 +488,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "update")) return [];
@@ -517,7 +507,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "update")) return [];
@@ -537,7 +526,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "delete")) return [];
@@ -557,7 +545,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "delete")) return [];
@@ -582,7 +569,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
             ) => {
               const { user, rolePermissions } = getRequestUserRolePermissions(
                 context,
-                jwtSecret,
                 tablePermissions,
               );
               if (!isRequestPermitted(rolePermissions, "select")) return [];
@@ -607,7 +593,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
               async (parent, args, context) => {
                 const { user, rolePermissions } = getRequestUserRolePermissions(
                   context,
-                  jwtSecret,
                   tablePermissions,
                 );
                 if (!isRequestPermitted(rolePermissions, "select")) return [];
@@ -635,7 +620,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
             ) => {
               const { user } = getRequestUserRolePermissions(
                 context,
-                jwtSecret,
                 tablePermissions,
               );
               if (
@@ -690,7 +674,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "select")) return [];
@@ -713,7 +696,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "insert")) return [];
@@ -733,7 +715,6 @@ function buildResolvers(dataBaseInfo: DataBaseInfo) {
         ) => {
           const { rolePermissions } = getRequestUserRolePermissions(
             context,
-            jwtSecret,
             tablePermissions,
           );
           if (!isRequestPermitted(rolePermissions, "delete")) return [];

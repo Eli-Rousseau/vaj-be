@@ -1,5 +1,5 @@
 import { logger } from "@/core/logger";
-import { isJWTTokenExpired } from "@/core/jwt";
+import { TokenManager } from "@/core/tokens";
 import {
   ShopFile
 } from "@/be/database/classes/transformer-classes";
@@ -71,7 +71,7 @@ export abstract class AbstractVAJAuth {
     return (await response.json()) as TResponse;
   }
 
-  protected async register(): Promise<Tokens | null> {
+  async register(): Promise<Tokens | null> {
     try {
       const tokens = await this.post<{ user: VAJCredentials }, Tokens>(
         "/api/v1/authentication/register",
@@ -131,7 +131,7 @@ export abstract class AbstractVAJAuth {
     if (!accessToken) return false;
 
     try {
-      return !isJWTTokenExpired(accessToken);
+      return ! TokenManager.isJWTTokenExpired(accessToken);
     } catch {
       return false;
     }

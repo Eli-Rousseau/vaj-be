@@ -50,8 +50,18 @@ export class Cookies {
   };
 
   private static readonly converter: CookieConverter = {
-    write: (value) => encodeURIComponent(String(value)),
-    read: (value) => decodeURIComponent(value),
+    write: (value) => encodeURIComponent(
+      typeof value === 'string' ? value : JSON.stringify(value)
+    ),
+    read: (value) => {
+      const decoded = decodeURIComponent(value);
+
+      try {
+        return JSON.parse(decoded);
+      } catch {
+        return decoded;
+      }
+    },
   };
 
 

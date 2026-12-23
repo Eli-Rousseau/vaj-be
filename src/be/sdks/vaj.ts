@@ -1,12 +1,12 @@
-import { logger } from "@/core/logger";
-import { generateJWTToken } from "@/core/jwt";
+import { logger } from "@/be/utils/logger";
 import { PostgresClient } from "@/be/sdks/postgres";
 import {
   ShopRefreshToken,
   ShopUser,
 } from "@/be/database/classes/transformer-classes";
-import { generateGenericToken } from "@/core/jwt";
 import { AbstractVAJAuth, AbstractVAJClient } from "@/core/sdks/vaj";
+import { shopUserTokenManager } from "@/be/utils/tokens";
+import { TokenManager } from "@/core/tokens";
 
 const LOGGER = logger.get();
 
@@ -26,11 +26,10 @@ class VAJAuth extends AbstractVAJAuth {
       const userName = process.env.VAJ_API_USER_1_NAME;
       const userEmail = process.env.VAJ_API_USER_1_EMAIL;
       const userPassword = process.env.VAJ_API_USER_1_PASSWORD;
-      const jwtSecret = process.env.JWT_SECRET;
 
-      if (!userName || !userEmail || !userPassword || !jwtSecret) {
+      if (!userName || !userEmail || !userPassword) {
         Error(
-          "Missing required environment variables: VAJ_API_USER_1_NAME, VAJ_API_USER_1_EMAIL, VAJ_API_USER_1_PASSWORD, or JWT_SECRET.",
+          "Missing required environment variables: VAJ_API_USER_1_NAME, VAJ_API_USER_1_EMAIL, or VAJ_API_USER_1_PASSWORD.",
         );
       }
 
@@ -114,7 +113,7 @@ class VAJAuth extends AbstractVAJAuth {
         expiresAt.setDate(expiresAt.getDate() + 7);
         refreshToken = ShopRefreshToken.fromPlain({
           user: user.reference,
-          tokenHash: generateGenericToken(),
+          tokenHash:  TokenManager.generateGenericToken(),
           expiresAt: expiresAt,
         });
         const {
@@ -159,7 +158,7 @@ class VAJAuth extends AbstractVAJAuth {
                 `,
         [refreshToken.user, refreshToken.reference],
       );
-      const accessToken = generateJWTToken(user, jwtSecret!, 30 * 60);
+      const accessToken = shopUserTokenManager.generateJWTToken(user);
       const tokens = {
         accessToken,
         refreshToken: `${refreshToken.reference}.${refreshToken.tokenHash}`,

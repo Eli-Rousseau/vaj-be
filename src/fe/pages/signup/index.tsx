@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/fe/components/shadcn/button";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/fe/components/shadcn/card";
@@ -14,6 +13,8 @@ import "@/fe/pages/signup/style.scss";
 import { useNavigate } from "react-router";
 import { Field } from "@base-ui/react/field";
 import { isValidEmail, isValidPassword } from "@/core/validate";
+import { VAJAuth } from "@/fe/sdks/vaj";
+import { Cookies } from "@/fe/utils/cookies.mjs";
 
 const SignUp = () => {
     const [email, setEmail] = useState<string>("");
@@ -27,7 +28,26 @@ const SignUp = () => {
 
     const validSignUpForm = email !== "" && validEmail 
         && password1 !== "" && validPassword1
-        && password2 !== "" && validPassword2
+        && password2 !== "" && validPassword2;
+
+    const handleClickSignUp = async () => {    
+      const data = new TextEncoder().encode(password1);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hash = Array.from(new Uint8Array(hashBuffer))
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+
+      const vajAuth = new VAJAuth({ email, password: hash });
+      try {
+        const tokens = await vajAuth.register();
+        console.log(tokens);
+        Cookies.set("tokens", tokens, { expires: 30 });
+      } catch (error) {
+        // 1. Email already exists
+        // 2. Input not valid
+        // 3. Server error
+      }
+    };
 
     return (
     <div className="login__container">
@@ -108,6 +128,7 @@ const SignUp = () => {
             <Button 
                 className="w-full"
                 disabled={!validSignUpForm}
+                onClick={handleClickSignUp}
             >
                 Sign up
             </Button>

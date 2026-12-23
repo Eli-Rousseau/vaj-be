@@ -1,6 +1,6 @@
 import express, { Express } from "express";
 
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import * as routers from "@/be/api/routes/index";
 // import { setupShutdownHooks } from "@/be/utils/shutdown";
 import * as middleware from "@/be/api/middleware/handlers";

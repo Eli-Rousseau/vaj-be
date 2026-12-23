@@ -1,7 +1,7 @@
 import { cwd } from "process";
 
 import { runCommand } from "@/core/process";
-import { logger } from "@/core/logger";
+import { logger } from "@/be/utils/logger";
 import { askQuestion } from "@/core/prompt";
 
 const LOGGER = logger.get();
